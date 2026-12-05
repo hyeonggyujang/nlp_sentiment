@@ -1,0 +1,46 @@
+services:
+  app:
+    build:
+      context: .  
+      dockerfile: Dockerfile.dev
+    command: ["npm", "run", "dev"]
+    environment:
+      DEV_HOST: "0.0.0.0"
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - .:/app
+      - app_node_modules:/app/node_modules
+
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: finance_dev
+      POSTGRES_USER: finance_dev
+      POSTGRES_PASSWORD: 1234
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "finance_dev", "-d", "finance_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+  db-test:
+    image: postgres:17-bookworm
+    profiles: ["test"]
+    environment:
+      POSTGRES_DB: finance_test
+      POSTGRES_USER: finance_test
+      POSTGRES_PASSWORD: 1234
+    volumes:
+      - db_test_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "finance_test", "-d", "finance_test"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  db_data:
+  db_test_data:
+  app_node_modules:
