@@ -1,0 +1,26 @@
+Overview: This web app, called The Roastroom, provides a platform for coffee roasters to manage orders and roasting plans so that the user can use this app to manage all tasks around coffee roasting.
+
+As the first phase, the below requirements need to be met.
+1. A user is a roaster.
+1-1. When a user is signing up, Gmail Oauth is used, email address and the name is acquired.
+2. The user should be able to create/read/update/delete coffee beans.
+2-1. Each bean should have name, taste notes (optional), weight in grams, farm, in_stock_amount.
+3. The user should be able to create/read/update/delete orders.
+3-1. The orders should be able to be created through one or more csv imports. The sample is provided in './samples/orders_export (1).csv'.
+3-2. Each order should have type (retail or bulk), customer, amount, status, and coffee bean. These four fields act as composite primary key.
+3-3. Status can be one of "Received", "Roasted", "Shipped".
+4. The user should be able to create/read/update/delete customers.
+5. By default, the user should be able to view monthly orders and the weight needs to be roasted, grouped by each bean item.
+6. The user should be able to create/read/update/delete batch.
+6-1. Each batch should have size (in kg), and name.
+7. When calculating a roasting plan for a given coffee bean, the following equations are used (all amounts in the same unit, e.g. grams; no roast loss is applied):
+   need = MAX(0, SUM(order.amount) - bean.in_stock_amount)
+   batches = CEIL(need / batch.size)
+7-1. Roasting whole batches leaves leftovers (called in_stock_amount): leftover = bean.in_stock_amount + batches * batch.size - SUM(order.amount). The leftovers should be saved for the next month calculation.
+8. The User information and batch settings are managed under one page, called Configs.
+9. The landing page is called Dashboard, and this page should show various statistics.
+9-1. Dashboard should show in_stock_amount for each bean
+9-2. Dashboard should show cumulative orders per bean for the current month by order status.
+9-3. Dashboard will have more statistics in the future.
+10. There should be a page for managing orders called Orders.
+10-1. For existing orders, bulk-editing order status should be available.
